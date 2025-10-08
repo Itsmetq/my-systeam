@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система управления ролями и правами</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2c3e50, #4a6491);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            font-size: 1.8rem;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 1.5rem;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+            font-weight: 500;
+        }
+        
+        nav ul li a:hover {
+            color: #3498db;
+        }
+        
+        .auth-buttons button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: background-color 0.3s;
+            font-weight: 500;
+        }
+        
+        .auth-buttons button:hover {
+            background-color: #2980b9;
+        }
+        
+        .main-content {
+            padding: 2rem 0;
+            min-height: calc(100vh - 140px);
+        }
+        
+        .page {
+            display: none;
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        h1, h2 {
+            margin-bottom: 1.5rem;
+            color: #2c3e50;
+        }
+        
+        h1 {
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 0.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+            font-weight: 500;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-danger {
+            background-color: #e74c3c;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-success {
+            background-color: #27ae60;
+        }
+        
+        .btn-success:hover {
+            background-color: #219653;
+        }
+        
+        .btn-warning {
+            background-color: #f39c12;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .appeal-list, .user-list, .role-list {
+            margin-top: 2rem;
+        }
+        
+        .appeal-item, .user-item, .role-item {
+            background-color: #f9f9f9;
+            padding: 1.5rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            border-left: 4px solid #3498db;
+            transition: transform 0.2s;
+        }
+        
+        .appeal-item:hover, .user-item:hover, .role-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .appeal-header, .user-header, .role-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .appeal-title, .user-name, .role-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .appeal-date, .user-role, .role-permissions {
+            color: #7f8c8d;
+        }
+        
+        .appeal-status {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+        
+        .status-new {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .status-in-progress {
+            background-color: #f39c12;
+            color: white;
+        }
+        
+        .status-completed {
+            background-color: #27ae60;
+            color: white;
+        }
+        
+        .user-info {
+            display: none;
+            align-items: center;
+        }
+        
+        .user-display-name {
+            margin-right: 1rem;
+        }
+        
+        .user-role-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-right: 0.5rem;
+            color: white;
+        }
+        
+        .role-super-admin {
+            background-color: #9b59b6;
+        }
+        
+        .role-admin {
+            background-color: #e74c3c;
+        }
+        
+        .role-moderator {
+            background-color: #3498db;
+        }
+        
+        .role-manager {
+            background-color: #f39c12;
+        }
+        
+        .role-user {
+            background-color: #95a5a6;
+        }
+        
+        .role-custom {
+            background-color: #1abc9c;
+        }
+        
+        .alert {
+            padding: 0.75rem 1.25rem;
+            margin-bottom: 1rem;
+            border: 1px solid transparent;
+            border-radius: 4px;
+        }
+        
+        .alert-success {
+            color: #155724;
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+        
+        .alert-error {
+            color: #721c24;
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+        
+        .action-buttons {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .action-buttons button {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .permissions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .permission-item {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        
+        .permission-item input {
+            width: auto;
+            margin-right: 0.5rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3498db;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            margin-top: 0.5rem;
+        }
+        
+        footer {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 1.5rem 0;
+            margin-top: 2rem;
+        }
+        
+        .admin-only {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            nav ul {
+                margin-top: 1rem;
+                justify-content: center;
+            }
+            
+            .auth-buttons {
+                margin-top: 1rem;
+            }
+            
+            .appeal-header, .user-header, .role-header {
+                flex-direction: column;
+            }
+            
+            .appeal-date, .user-role, .role-permissions {
+                margin-top: 0.5rem;
+            }
+            
+            .permissions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <span>🔐 Система ролей</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="nav-link" data-page="home">Главная</a></li>
+                        <li><a href="#" class="nav-link" data-page="appeals">Обращения</a></li>
+                        <li><a href="#" class="nav-link" data-page="users">Пользователи</a></li>
+                        <li><a href="#" class="nav-link admin-only" data-page="roles">Роли и права</a></li>
+                        <li><a href="#" class="nav-link admin-only" data-page="permissions">Управление правами</a></li>
+                    </ul>
+                </nav>
+                <div class="auth-buttons">
+                    <div class="user-info">
+                        <span class="user-display-name"></span>
+                        <span class="user-role-badge"></span>
+                        <button id="logout-btn">Выйти</button>
+                    </div>
+                    <div class="login-buttons">
+                        <button id="login-btn">Войти</button>
+                        <button id="register-btn">Регистрация</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-content">
+        <div class="container">
+            <!-- Главная страница -->
+            <div id="home" class="page active">
+                <h1>Добро пожаловать в систему управления ролями</h1>
+                <p>Расширенная система управления пользователями, ролями и правами доступа.</p>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="users-count">0</div>
+                        <div class="stat-label">Пользователей</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="roles-count">0</div>
+                        <div class="stat-label">Ролей</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="appeals-count">0</div>
+                        <div class="stat-label">Обращений</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="permissions-count">0</div>
+                        <div class="stat-label">Прав доступа</div>
+                    </div>
+                </div>
+                
+                <div class="features">
+                    <h2>Возможности системы:</h2>
+                    <ul>
+                        <li>Создание и управление пользователями</li>
+                        <li>Настройка ролей с различными уровнями доступа</li>
+                        <li>Создание кастомных прав доступа</li>
+                        <li>Гибкая система назначения прав ролям</li>
+                        <li>Просмотр статистики и активности</li>
+                    </ul>
+                </div>
+                
+                <div class="demo-accounts" style="margin-top: 2rem; padding: 1rem; background: #f8f9fa; border-radius: 6px;">
+                    <h3>Демо-аккаунты для тестирования:</h3>
+                    <p><strong>Супер-админ:</strong> super@admin.com / admin123</p>
+                    <p><strong>Администратор:</strong> admin@system.com / admin123</p>
+                    <p><strong>Менеджер:</strong> manager@system.com / manager123</p>
+                    <p><strong>Пользователь:</strong> user@system.com / user123</p>
+                </div>
+            </div>
+
+            <!-- Страница регистрации -->
+            <div id="register" class="page">
+                <h1>Регистрация</h1>
+                <form id="register-form">
+                    <div class="form-group">
+                        <label for="reg-name">Имя</label>
+                        <input type="text" id="reg-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-email">Email</label>
+                        <input type="email" id="reg-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-password">Пароль</label>
+                        <input type="password" id="reg-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-confirm-password">Подтверждение пароля</label>
+                        <input type="password" id="reg-confirm-password" required>
+                    </div>
+                    <button type="submit">Зарегистрироваться</button>
+                </form>
+                <p>Уже есть аккаунт? <a href="#" class="nav-link" data-page="login">Войти</a></p>
+            </div>
+
+            <!-- Страница входа -->
+            <div id="login" class="page">
+                <h1>Вход в систему</h1>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input type="email" id="login-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Пароль</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    <button type="submit">Войти</button>
+                </form>
+                <p>Нет аккаунта? <a href="#" class="nav-link" data-page="register">Зарегистрироваться</a></p>
+            </div>
+
+            <!-- Страница обращений -->
+            <div id="appeals" class="page">
+                <h1>Обращения</h1>
+                <button id="create-appeal-btn" class="btn-success">Создать обращение</button>
+                <div class="appeal-list" id="appeal-list">
+                    <!-- Список обращений будет загружаться здесь -->
+                </div>
+            </div>
+
+            <!-- Страница пользователей -->
+            <div id="users" class="page">
+                <h1>Пользователи</h1>
+                <div class="user-list" id="user-list">
+                    <!-- Список пользователей будет загружаться здесь -->
+                </div>
+            </div>
+
+            <!-- Страница управления ролями -->
+            <div id="roles" class="page">
+                <h1>Управление ролями</h1>
+                <button id="create-role-btn" class="btn-success">Создать новую роль</button>
+                <div class="role-list" id="role-list">
+                    <!-- Список ролей будет загружаться здесь -->
+                </div>
+            </div>
+
+            <!-- Страница управления правами -->
+            <div id="permissions" class="page">
+                <h1>Управление правами доступа</h1>
+                <div class="form-group">
+                    <label for="new-permission-name">Новое право доступа</label>
+                    <input type="text" id="new-permission-name" placeholder="Введите название права">
+                    <button id="add-permission-btn" class="btn-success" style="margin-top: 0.5rem;">Добавить право</button>
+                </div>
+                <div class="permissions-list" id="permissions-list">
+                    <!-- Список прав будет загружаться здесь -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для создания обращения -->
+    <div id="appeal-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 1000;">
+        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: white; padding: 2rem; border-radius: 8px; width: 90%; max-width: 600px;">
+            <h2>Создание обращения</h2>
+            <form id="appeal-form">
+                <div class="form-group">
+                    <label for="appeal-title">Тема обращения</label>
+                    <input type="text" id="appeal-title" required>
+                </div>
+                <div class="form-group">
+                    <label for="appeal-category">Категория</label>
+                    <select id="appeal-category" required>
+                        <option value="">Выберите категорию</option>
+                        <option value="technical">Технические вопросы</option>
+                        <option value="billing">Биллинг и оплата</option>
+                        <option value="support">Поддержка пользователей</option>
+                        <option value="suggestions">Предложения по улучшению</option>
+                        <option value="other">Другое</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="appeal-description">Описание проблемы</label>
+                    <textarea id="appeal-description" required></textarea>
+                </div>
+                <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem;">
+                    <button type="button" id="cancel-appeal" style="background-color: #95a5a6; margin-right: 1rem;">Отмена</button>
+                    <button type="submit">Создать обращение</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно для создания/редактирования роли -->
+    <div id="role-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 1000;">
+        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: white; padding: 2rem; border-radius: 8px; width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto;">
+            <h2 id="role-modal-title">Создание роли</h2>
+            <form id="role-form">
+                <div class="form-group">
+                    <label for="role-name">Название роли</label>
+                    <input type="text" id="role-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="role-description">Описание роли</label>
+                    <textarea id="role-description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Права доступа:</label>
+                    <div class="permissions-grid" id="role-permissions">
+                        <!-- Права доступа будут загружаться здесь -->
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem;">
+                    <button type="button" id="cancel-role" style="background-color: #95a5a6; margin-right: 1rem;">Отмена</button>
+                    <button type="submit">Сохранить роль</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 Система управления ролями и правами доступа</p>
+        </div>
+    </footer>
+
+    <script>
+        // Глобальные переменные
+        let users = [];
+        let appeals = [];
+        let roles = [];
+        let permissions = [];
+        let currentUser = null;
+
+        // Инициализация данных
+        function initializeData() {
+            // Загружаем данные из localStorage или создаем новые
+            const storedUsers = localStorage.getItem('users');
+            const storedAppeals = localStorage.getItem('appeals');
+            const storedRoles = localStorage.getItem('roles');
+            const storedPermissions = localStorage.getItem('permissions');
+            
+            // Инициализация прав доступа
+            if (!storedPermissions) {
+                permissions = [
+                    { id: 'view_users', name: 'Просмотр пользователей', description: 'Возможность просматривать список пользователей' },
+                    { id: 'edit_users', name: 'Редактирование пользователей', description: 'Возможность редактировать данные пользователей' },
+                    { id: 'delete_users', name: 'Удаление пользователей', description: 'Возможность удалять пользователей' },
+                    { id: 'view_roles', name: 'Просмотр ролей', description: 'Возможность просматривать роли' },
+                    { id: 'edit_roles', name: 'Редактирование ролей', description: 'Возможность редактировать роли' },
+                    { id: 'create_roles', name: 'Создание ролей', description: 'Возможность создавать новые роли' },
+                    { id: 'delete_roles', name: 'Удаление ролей', description: 'Возможность удалять роли' },
+                    { id: 'manage_permissions', name: 'Управление правами', description: 'Возможность управлять правами доступа' },
+                    { id: 'view_appeals', name: 'Просмотр обращений', description: 'Возможность просматривать обращения' },
+                    { id: 'create_appeals', name: 'Создание обращений', description: 'Возможность создавать обращения' },
+                    { id: 'edit_appeals', name: 'Редактирование обращений', description: 'Возможность редактировать обращения' },
+                    { id: 'delete_appeals', name: 'Удаление обращений', description: 'Возможность удалять обращения' }
+                ];
+                localStorage.setItem('permissions', JSON.stringify(permissions));
+            } else {
+                permissions = JSON.parse(storedPermissions);
+            }
+            
+            // Инициализация ролей
+            if (!storedRoles) {
+                roles = [
+                    { 
+                        id: 'super_admin', 
+                        name: 'Супер-администратор', 
+                        description: 'Полный доступ ко всем функциям системы',
+                        permissions: permissions.map(p => p.id)
+                    },
+                    { 
+                        id: 'admin', 
+                        name: 'Администратор', 
+                        description: 'Расширенный доступ к управлению системой',
+                        permissions: permissions.filter(p => !p.id.includes('delete_roles') && !p.id.includes('manage_permissions')).map(p => p.id)
+                    },
+                    { 
+                        id: 'moderator', 
+                        name: 'Модератор', 
+                        description: 'Доступ к модерации контента',
+                        permissions: ['view_users', 'view_appeals', 'edit_appeals']
+                    },
+                    { 
+                        id: 'manager', 
+                        name: 'Менеджер', 
+                        description: 'Доступ к управлению обращениями',
+                        permissions: ['view_appeals', 'create_appeals', 'edit_appeals']
+                    },
+                    { 
+                        id: 'user', 
+                        name: 'Пользователь', 
+                        description: 'Стандартный пользователь',
+                        permissions: ['view_appeals', 'create_appeals']
+                    }
+                ];
+                localStorage.setItem('roles', JSON.stringify(roles));
+            } else {
+                roles = JSON.parse(storedRoles);
+            }
+            
+            // Инициализация пользователей
+            if (!storedUsers) {
+                users = [
+                    {
+                        id: generateId(),
+                        name: "Супер Администратор",
+                        email: "super@admin.com",
+                        password: "admin",
+                        role: "super_admin"
+                    },
+                    {
+                        id: generateId(),
+                        name: "Администратор Системы",
+                        email: "admin@system.com",
+                        password: "admin123",
+                        role: "admin"
+                    },
+                    {
+                        id: generateId(),
+                        name: "Менеджер Отдела",
+                        email: "manager@system.com",
+                        password: "manager123",
+                        role: "manager"
+                    },
+                    {
+                        id: generateId(),
+                        name: "Обычный Пользователь",
+                        email: "user@system.com",
+                        password: "user123",
+                        role: "user"
+                    }
+                ];
+                localStorage.setItem('users', JSON.stringify(users));
+            } else {
+                users = JSON.parse(storedUsers);
+            }
+            
+            // Инициализация обращений
+            if (!storedAppeals) {
+                appeals = [
+                    {
+                        id: generateId(),
+                        userId: users[3].id, // user
+                        userName: users[3].name,
+                        title: "Проблема с входом в систему",
+                        category: "technical",
+                        description: "Не могу войти в систему, выдает ошибку аутентификации",
+                        status: "new",
+                        date: new Date().toISOString()
+                    },
+                    {
+                        id: generateId(),
+                        userId: users[3].id, // user
+                        userName: users[3].name,
+                        title: "Вопрос по оплате",
+                        category: "billing",
+                        description: "Не пришло подтверждение об оплате за последний месяц",
+                        status: "in-progress",
+                        date: new Date(Date.now() - 86400000).toISOString()
+                    }
+                ];
+                localStorage.setItem('appeals', JSON.stringify(appeals));
+            } else {
+                appeals = JSON.parse(storedAppeals);
+            }
+            
+            // Загружаем текущего пользователя
+            const storedCurrentUser = localStorage.getItem('currentUser');
+            if (storedCurrentUser) {
+                currentUser = JSON.parse(storedCurrentUser);
+            }
+            
+            updateStats();
+        }
+
+        // Элементы DOM
+        const pages = document.querySelectorAll('.page');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const adminOnlyLinks = document.querySelectorAll('.admin-only');
+        const loginButtons = document.querySelector('.login-buttons');
+        const userInfo = document.querySelector('.user-info');
+        const userDisplayName = document.querySelector('.user-display-name');
+        const userRoleBadge = document.querySelector('.user-role-badge');
+        const logoutBtn = document.getElementById('logout-btn');
+        const loginBtn = document.getElementById('login-btn');
+        const registerBtn = document.getElementById('register-btn');
+        const registerForm = document.getElementById('register-form');
+        const loginForm = document.getElementById('login-form');
+        const appealForm = document.getElementById('appeal-form');
+        const appealList = document.getElementById('appeal-list');
+        const userList = document.getElementById('user-list');
+        const roleList = document.getElementById('role-list');
+        const permissionsList = document.getElementById('permissions-list');
+        const appealModal = document.getElementById('appeal-modal');
+        const roleModal = document.getElementById('role-modal');
+        const createAppealBtn = document.getElementById('create-appeal-btn');
+        const createRoleBtn = document.getElementById('create-role-btn');
+        const addPermissionBtn = document.getElementById('add-permission-btn');
+        const roleForm = document.getElementById('role-form');
+        
+        // Переменные для временного хранения данных
+        let selectedRoleId = null;
+        let selectedAppealId = null;
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeData();
+            updateAuthUI();
+            showPage('home');
+            
+            // Если пользователь авторизован, загружаем данные
+            if (currentUser) {
+                loadAppeals();
+                loadUsers();
+                loadRoles();
+                loadPermissions();
+            }
+        });
+
+        // Навигация по страницам
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const pageId = this.getAttribute('data-page');
+                
+                // Проверка прав доступа
+                if (!hasPermissionForPage(pageId)) {
+                    showAlert('У вас нет прав доступа к этой странице', 'error');
+                    return;
+                }
+                
+                showPage(pageId);
+            });
+        });
+
+        // Кнопки входа и регистрации в шапке
+        loginBtn.addEventListener('click', function() {
+            showPage('login');
+        });
+
+        registerBtn.addEventListener('click', function() {
+            showPage('register');
+        });
+
+        // Выход из системы
+        logoutBtn.addEventListener('click', function() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateAuthUI();
+            showPage('home');
+        });
+
+        // Регистрация
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const confirmPassword = document.getElementById('reg-confirm-password').value;
+            
+            // Проверка паролей
+            if (password !== confirmPassword) {
+                showAlert('Пароли не совпадают', 'error');
+                return;
+            }
+            
+            // Проверка существования пользователя
+            if (users.find(user => user.email === email)) {
+                showAlert('Пользователь с таким email уже существует', 'error');
+                return;
+            }
+            
+            // Создание нового пользователя
+            const newUser = {
+                id: generateId(),
+                name: name,
+                email: email,
+                password: password,
+                role: "user"
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            showAlert('Регистрация прошла успешно! Теперь вы можете войти.', 'success');
+            registerForm.reset();
+            showPage('login');
+            updateStats();
+        });
+
+        // Вход в систему
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            // Поиск пользователя
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                updateAuthUI();
+                showAlert('Вход выполнен успешно!', 'success');
+                loginForm.reset();
+                showPage('home');
+                loadAppeals();
+                loadUsers();
+                loadRoles();
+                loadPermissions();
+                updateStats();
+            } else {
+                showAlert('Неверный email или пароль', 'error');
+            }
+        });
+
+        // Создание обращения
+        createAppealBtn.addEventListener('click', function() {
+            if (!currentUser) {
+                showAlert('Для создания обращения необходимо войти в систему', 'error');
+                return;
+            }
+            appealModal.style.display = 'block';
+        });
+
+        document.getElementById('cancel-appeal').addEventListener('click', function() {
+            appealModal.style.display = 'none';
+        });
+
+        appealForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('appeal-title').value;
+            const category = document.getElementById('appeal-category').value;
+            const description = document.getElementById('appeal-description').value;
+            
+            const newAppeal = {
+                id: generateId(),
+                userId: currentUser.id,
+                userName: currentUser.name,
+                title: title,
+                category: category,
+                description: description,
+                status: 'new',
+                date: new Date().toISOString()
+            };
+            
+            appeals.push(newAppeal);
+            localStorage.setItem('appeals', JSON.stringify(appeals));
+            
+            showAlert('Обращение успешно создано!', 'success');
+            appealForm.reset();
+            appealModal.style.display = 'none';
+            loadAppeals();
+            updateStats();
+        });
+
+        // Создание роли
+        createRoleBtn.addEventListener('click', function() {
+            selectedRoleId = null;
+            document.getElementById('role-modal-title').textContent = 'Создание роли';
+            document.getElementById('role-name').value = '';
+            document.getElementById('role-description').value = '';
+            loadRolePermissions();
+            roleModal.style.display = 'block';
+        });
+
+        document.getElementById('cancel-role').addEventListener('click', function() {
+            roleModal.style.display = 'none';
+        });
+
+        roleForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('role-name').value;
+            const description = document.getElementById('role-description').value;
+            
+            // Собираем выбранные права
+            const selectedPermissions = [];
+            document.querySelectorAll('#role-permissions input:checked').forEach(checkbox => {
+                selectedPermissions.push(checkbox.value);
+            });
+            
+            if (selectedRoleId) {
+                // Редактирование существующей роли
+                const roleIndex = roles.findIndex(role => role.id === selectedRoleId);
+                if (roleIndex !== -1) {
+                    roles[roleIndex].name = name;
+                    roles[roleIndex].description = description;
+                    roles[roleIndex].permissions = selectedPermissions;
+                }
+            } else {
+                // Создание новой роли
+                const newRole = {
+                    id: generateId(),
+                    name: name,
+                    description: description,
+                    permissions: selectedPermissions
+                };
+                roles.push(newRole);
+            }
+            
+            localStorage.setItem('roles', JSON.stringify(roles));
+            
+            showAlert(selectedRoleId ? 'Роль успешно обновлена!' : 'Роль успешно создана!', 'success');
+            roleModal.style.display = 'none';
+            loadRoles();
+            updateStats();
+        });
+
+        // Добавление нового права
+        addPermissionBtn.addEventListener('click', function() {
+            const name = document.getElementById('new-permission-name').value;
+            
+            if (!name) {
+                showAlert('Введите название права', 'error');
+                return;
+            }
+            
+            const newPermission = {
+                id: name.toLowerCase().replace(/ /g, '_'),
+                name: name,
+                description: 'Новое право доступа'
+            };
+            
+            permissions.push(newPermission);
+            localStorage.setItem('permissions', JSON.stringify(permissions));
+            
+            document.getElementById('new-permission-name').value = '';
+            showAlert('Право доступа успешно добавлено!', 'success');
+            loadPermissions();
+            updateStats();
+        });
+
+        // Функции
+        function showPage(pageId) {
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            document.getElementById(pageId).classList.add('active');
+            
+            // Загрузка данных для страниц
+            if (pageId === 'appeals') {
+                loadAppeals();
+            } else if (pageId === 'users') {
+                loadUsers();
+            } else if (pageId === 'roles') {
+                loadRoles();
+            } else if (pageId === 'permissions') {
+                loadPermissions();
+            }
+        }
+
+        function updateAuthUI() {
+            if (currentUser) {
+                loginButtons.style.display = 'none';
+                userInfo.style.display = 'flex';
+                userDisplayName.textContent = currentUser.name;
+                
+                const userRole = roles.find(role => role.id === currentUser.role);
+                userRoleBadge.textContent = userRole ? userRole.name : currentUser.role;
+                userRoleBadge.className = `user-role-badge role-${currentUser.role}`;
+                
+                // Показываем/скрываем административные ссылки
+                adminOnlyLinks.forEach(link => {
+                    if (hasPermission('view_roles') || hasPermission('manage_permissions')) {
+                        link.style.display = 'block';
+                    } else {
+                        link.style.display = 'none';
+                    }
+                });
+            } else {
+                loginButtons.style.display = 'block';
+                userInfo.style.display = 'none';
+                
+                // Скрываем административные ссылки
+                adminOnlyLinks.forEach(link => {
+                    link.style.display = 'none';
+                });
+            }
+        }
+
+        function loadAppeals() {
+            if (!currentUser) return;
+            
+            appealList.innerHTML = '';
+            
+            let userAppeals = appeals;
+            if (!hasPermission('view_appeals')) {
+                userAppeals = appeals.filter(appeal => appeal.userId === currentUser.id);
+            }
+            
+            if (userAppeals.length === 0) {
+                appealList.innerHTML = '<p>Обращений пока нет.</p>';
+                return;
+            }
+            
+            userAppeals.forEach(appeal => {
+                const appealItem = document.createElement('div');
+                appealItem.className = 'appeal-item';
+                
+                const appealHeader = document.createElement('div');
+                appealHeader.className = 'appeal-header';
+                
+                const appealTitle = document.createElement('div');
+                appealTitle.className = 'appeal-title';
+                appealTitle.textContent = appeal.title;
+                
+                const appealDate = document.createElement('div');
+                appealDate.className = 'appeal-date';
+                appealDate.textContent = new Date(appeal.date).toLocaleDateString('ru-RU');
+                
+                appealHeader.appendChild(appealTitle);
+                appealHeader.appendChild(appealDate);
+                
+                const appealCategory = document.createElement('div');
+                appealCategory.textContent = `Категория: ${getCategoryName(appeal.category)}`;
+                
+                const appealUser = document.createElement('div');
+                appealUser.textContent = `От: ${appeal.userName}`;
+                
+                const appealDescription = document.createElement('div');
+                appealDescription.textContent = appeal.description;
+                
+                const appealStatus = document.createElement('div');
+                appealStatus.className = `appeal-status status-${appeal.status}`;
+                appealStatus.textContent = getStatusName(appeal.status);
+                
+                appealItem.appendChild(appealHeader);
+                appealItem.appendChild(appealCategory);
+                appealItem.appendChild(appealUser);
+                appealItem.appendChild(appealDescription);
+                appealItem.appendChild(appealStatus);
+                
+                // Добавляем кнопки для изменения статуса (для администраторов)
+                if (hasPermission('edit_appeals')) {
+                    const actionButtons = document.createElement('div');
+                    actionButtons.className = 'action-buttons';
+                    
+                    const changeStatusBtn = document.createElement('button');
+                    changeStatusBtn.className = 'btn-change-status';
+                    changeStatusBtn.textContent = 'Изменить статус';
+                    changeStatusBtn.addEventListener('click', function() {
+                        changeAppealStatus(appeal.id);
+                    });
+                    
+                    if (hasPermission('delete_appeals')) {
+                        const deleteBtn = document.createElement('button');
+                        deleteBtn.className = 'btn-danger';
+                        deleteBtn.textContent = 'Удалить';
+                        deleteBtn.addEventListener('click', function() {
+                            deleteAppeal(appeal.id);
+                        });
+                        actionButtons.appendChild(deleteBtn);
+                    }
+                    
+                    actionButtons.appendChild(changeStatusBtn);
+                    appealItem.appendChild(actionButtons);
+                }
+                
+                appealList.appendChild(appealItem);
+            });
+        }
+
+        function loadUsers() {
+            if (!hasPermission('view_users')) return;
+            
+            userList.innerHTML = '';
+            
+            if (users.length === 0) {
+                userList.innerHTML = '<p>Пользователей нет.</p>';
+                return;
+            }
+            
+            users.forEach(user => {
+                const userItem = document.createElement('div');
+                userItem.className = 'user-item';
+                
+                const userHeader = document.createElement('div');
+                userHeader.className = 'user-header';
+                
+                const userName = document.createElement('div');
+                userName.className = 'user-name';
+                userName.textContent = user.name;
+                
+                const userRole = document.createElement('div');
+                userRole.className = 'user-role';
+                const userRoleObj = roles.find(role => role.id === user.role);
+                userRole.textContent = userRoleObj ? userRoleObj.name : user.role;
+                
+                userHeader.appendChild(userName);
+                userHeader.appendChild(userRole);
+                
+                const userEmail = document.createElement('div');
+                userEmail.textContent = `Email: ${user.email}`;
+                
+                const userRoleBadge = document.createElement('div');
+                userRoleBadge.className = `user-role-badge role-${user.role}`;
+                userRoleBadge.textContent = userRoleObj ? userRoleObj.name : user.role;
+                
+                const actionButtons = document.createElement('div');
+                actionButtons.className = 'action-buttons';
+                
+                if (hasPermission('edit_users') && user.id !== currentUser.id) {
+                    const changeRoleBtn = document.createElement('button');
+                    changeRoleBtn.className = 'btn-warning';
+                    changeRoleBtn.textContent = 'Изменить роль';
+                    changeRoleBtn.addEventListener('click', function() {
+                        changeUserRole(user.id);
+                    });
+                    actionButtons.appendChild(changeRoleBtn);
+                }
+                
+                if (hasPermission('delete_users') && user.id !== currentUser.id) {
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'btn-danger';
+                    deleteBtn.textContent = 'Удалить';
+                    deleteBtn.addEventListener('click', function() {
+                        deleteUser(user.id);
+                    });
+                    actionButtons.appendChild(deleteBtn);
+                }
+                
+                userItem.appendChild(userHeader);
+                userItem.appendChild(userEmail);
+                userItem.appendChild(userRoleBadge);
+                userItem.appendChild(actionButtons);
+                
+                userList.appendChild(userItem);
+            });
+        }
+
+        function loadRoles() {
+            if (!hasPermission('view_roles')) return;
+            
+            roleList.innerHTML = '';
+            
+            if (roles.length === 0) {
+                roleList.innerHTML = '<p>Ролей нет.</p>';
+                return;
+            }
+            
+            roles.forEach(role => {
+                const roleItem = document.createElement('div');
+                roleItem.className = 'role-item';
+                
+                const roleHeader = document.createElement('div');
+                roleHeader.className = 'role-header';
+                
+                const roleName = document.createElement('div');
+                roleName.className = 'role-name';
+                roleName.textContent = role.name;
+                
+                const rolePermissions = document.createElement('div');
+                rolePermissions.className = 'role-permissions';
+                rolePermissions.textContent = `Прав: ${role.permissions.length}`;
+                
+                roleHeader.appendChild(roleName);
+                roleHeader.appendChild(rolePermissions);
+                
+                const roleDescription = document.createElement('div');
+                roleDescription.textContent = role.description;
+                
+                const roleBadge = document.createElement('div');
+                roleBadge.className = `user-role-badge role-${role.id}`;
+                roleBadge.textContent = role.name;
+                
+                const actionButtons = document.createElement('div');
+                actionButtons.className = 'action-buttons';
+                
+                if (hasPermission('edit_roles') && role.id !== 'super_admin') {
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'btn-warning';
+                    editBtn.textContent = 'Редактировать';
+                    editBtn.addEventListener('click', function() {
+                        editRole(role.id);
+                    });
+                    actionButtons.appendChild(editBtn);
+                }
+                
+                if (hasPermission('delete_roles') && role.id !== 'super_admin' && role.id !== 'user') {
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'btn-danger';
+                    deleteBtn.textContent = 'Удалить';
+                    deleteBtn.addEventListener('click', function() {
+                        deleteRole(role.id);
+                    });
+                    actionButtons.appendChild(deleteBtn);
+                }
+                
+                roleItem.appendChild(roleHeader);
+                roleItem.appendChild(roleDescription);
+                roleItem.appendChild(roleBadge);
+                roleItem.appendChild(actionButtons);
+                
+                roleList.appendChild(roleItem);
+            });
+        }
+
+        function loadPermissions() {
+            if (!hasPermission('manage_permissions')) return;
+            
+            permissionsList.innerHTML = '';
+            
+            if (permissions.length === 0) {
+                permissionsList.innerHTML = '<p>Прав доступа нет.</p>';
+                return;
+            }
+            
+            permissions.forEach(permission => {
+                const permissionItem = document.createElement('div');
+                permissionItem.className = 'appeal-item';
+                
+                const permissionHeader = document.createElement('div');
+                permissionHeader.className = 'appeal-header';
+                
+                const permissionName = document.createElement('div');
+                permissionName.className = 'appeal-title';
+                permissionName.textContent = permission.name;
+                
+                const permissionId = document.createElement('div');
+                permissionId.className = 'appeal-date';
+                permissionId.textContent = permission.id;
+                
+                permissionHeader.appendChild(permissionName);
+                permissionHeader.appendChild(permissionId);
+                
+                const permissionDescription = document.createElement('div');
+                permissionDescription.textContent = permission.description;
+                
+                const actionButtons = document.createElement('div');
+                actionButtons.className = 'action-buttons';
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'btn-danger';
+                deleteBtn.textContent = 'Удалить';
+                deleteBtn.addEventListener('click', function() {
+                    deletePermission(permission.id);
+                });
+                actionButtons.appendChild(deleteBtn);
+                
+                permissionItem.appendChild(permissionHeader);
+                permissionItem.appendChild(permissionDescription);
+                permissionItem.appendChild(actionButtons);
+                
+                permissionsList.appendChild(permissionItem);
+            });
+        }
+
+        function loadRolePermissions() {
+            const rolePermissionsContainer = document.getElementById('role-permissions');
+            rolePermissionsContainer.innerHTML = '';
+            
+            permissions.forEach(permission => {
+                const permissionItem = document.createElement('div');
+                permissionItem.className = 'permission-item';
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.id = `perm-${permission.id}`;
+                checkbox.value = permission.id;
+                
+                // Если редактируем существующую роль, отмечаем выбранные права
+                if (selectedRoleId) {
+                    const role = roles.find(r => r.id === selectedRoleId);
+                    if (role && role.permissions.includes(permission.id)) {
+                        checkbox.checked = true;
+                    }
+                }
+                
+                const label = document.createElement('label');
+                label.htmlFor = `perm-${permission.id}`;
+                label.textContent = permission.name;
+                
+                permissionItem.appendChild(checkbox);
+                permissionItem.appendChild(label);
+                
+                rolePermissionsContainer.appendChild(permissionItem);
+            });
+        }
+
+        function editRole(roleId) {
+            selectedRoleId = roleId;
+            const role = roles.find(r => r.id === roleId);
+            
+            if (role) {
+                document.getElementById('role-modal-title').textContent = 'Редактирование роли';
+                document.getElementById('role-name').value = role.name;
+                document.getElementById('role-description').value = role.description;
+                loadRolePermissions();
+                roleModal.style.display = 'block';
+            }
+        }
+
+        function deleteRole(roleId) {
+            if (confirm('Вы уверены, что хотите удалить эту роль?')) {
+                roles = roles.filter(role => role.id !== roleId);
+                localStorage.setItem('roles', JSON.stringify(roles));
+                showAlert('Роль успешно удалена!', 'success');
+                loadRoles();
+                updateStats();
+            }
+        }
+
+        function deletePermission(permissionId) {
+            if (confirm('Вы уверены, что хотите удалить это право доступа?')) {
+                permissions = permissions.filter(perm => perm.id !== permissionId);
+                
+                // Удаляем это право из всех ролей
+                roles.forEach(role => {
+                    role.permissions = role.permissions.filter(perm => perm !== permissionId);
+                });
+                
+                localStorage.setItem('permissions', JSON.stringify(permissions));
+                localStorage.setItem('roles', JSON.stringify(roles));
+                showAlert('Право доступа успешно удалено!', 'success');
+                loadPermissions();
+                loadRoles();
+                updateStats();
+            }
+        }
+
+        function changeUserRole(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+            
+            const newRole = prompt('Введите новую роль для пользователя (super_admin, admin, moderator, manager, user):', user.role);
+            
+            if (newRole && roles.find(r => r.id === newRole)) {
+                user.role = newRole;
+                localStorage.setItem('users', JSON.stringify(users));
+                showAlert('Роль пользователя успешно изменена!', 'success');
+                loadUsers();
+            }
+        }
+
+        function deleteUser(userId) {
+            if (confirm('Вы уверены, что хотите удалить этого пользователя?')) {
+                users = users.filter(user => user.id !== userId);
+                localStorage.setItem('users', JSON.stringify(users));
+                showAlert('Пользователь успешно удален!', 'success');
+                loadUsers();
+                updateStats();
+            }
+        }
+
+        function changeAppealStatus(appealId) {
+            const appeal = appeals.find(a => a.id === appealId);
+            if (!appeal) return;
+            
+            const newStatus = prompt('Введите новый статус (new, in-progress, completed):', appeal.status);
+            
+            if (newStatus && ['new', 'in-progress', 'completed'].includes(newStatus)) {
+                appeal.status = newStatus;
+                localStorage.setItem('appeals', JSON.stringify(appeals));
+                showAlert('Статус обращения успешно изменен!', 'success');
+                loadAppeals();
+            }
+        }
+
+        function deleteAppeal(appealId) {
+            if (confirm('Вы уверены, что хотите удалить это обращение?')) {
+                appeals = appeals.filter(appeal => appeal.id !== appealId);
+                localStorage.setItem('appeals', JSON.stringify(appeals));
+                showAlert('Обращение успешно удалено!', 'success');
+                loadAppeals();
+                updateStats();
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('users-count').textContent = users.length;
+            document.getElementById('roles-count').textContent = roles.length;
+            document.getElementById('appeals-count').textContent = appeals.length;
+            document.getElementById('permissions-count').textContent = permissions.length;
+        }
+
+        // Функции проверки прав доступа
+        function hasPermission(permission) {
+            if (!currentUser) return false;
+            
+            const userRole = roles.find(role => role.id === currentUser.role);
+            if (!userRole) return false;
+            
+            return userRole.permissions.includes(permission);
+        }
+
+        function hasPermissionForPage(pageId) {
+            const pagePermissions = {
+                'home': [],
+                'appeals': ['view_appeals'],
+                'users': ['view_users'],
+                'roles': ['view_roles'],
+                'permissions': ['manage_permissions']
+            };
+            
+            const requiredPermissions = pagePermissions[pageId] || [];
+            
+            if (requiredPermissions.length === 0) return true;
+            
+            return requiredPermissions.some(permission => hasPermission(permission));
+        }
+
+        function getCategoryName(category) {
+            const categories = {
+                'technical': 'Технические вопросы',
+                'billing': 'Биллинг и оплата',
+                'support': 'Поддержка пользователей',
+                'suggestions': 'Предложения по улучшению',
+                'other': 'Другое'
+            };
+            
+            return categories[category] || category;
+        }
+
+        function getStatusName(status) {
+            const statuses = {
+                'new': 'Новое',
+                'in-progress': 'В работе',
+                'completed': 'Завершено'
+            };
+            
+            return statuses[status] || status;
+        }
+
+        function generateId() {
+            return '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function showAlert(message, type) {
+            // Удаляем существующие алерты
+            const existingAlerts = document.querySelectorAll('.alert');
+            existingAlerts.forEach(alert => alert.remove());
+            
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            
+            // Вставляем алерт перед первым элементом в контейнере
+            const container = document.querySelector('.container');
+            container.insertBefore(alert, container.firstChild);
+            
+            // Автоматически удаляем алерт через 5 секунд
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.parentNode.removeChild(alert);
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
